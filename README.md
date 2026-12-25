@@ -1,72 +1,88 @@
+<div align="center">
+
+<img src="images/logo.svg" width="96" alt="WatchWise logo">
+
 # WatchWise
 
-A movie discovery workspace that starts without missing pickle files, model downloads, or an API key. Choose up to five favorites and discover films with related descriptions and genres.
+**Pick a few films you love. Get films like them, and see what they have in common.**
 
-## What's inside
+<a href="#install"><b>Get Started</b></a>
 
-- A 32-film starter catalog with authored descriptions, genres, years, and approximate runtimes.
-- Sparse TF-IDF content ranking across several favorites, without allocating an all-movies similarity matrix.
-- Shared-term explanations and explicit content-similarity scores.
-- Genre, year, runtime, and rating filters; optional exclusion of saved movies.
-- Catalog search, a browser-session watchlist, and CSV exports of picks and saved films.
-- Validated UTF-8 CSV imports, including TMDB-shaped genre JSON and release dates.
-- Optional cached poster lookup with bounded network timeouts and graceful missing-artwork fallback.
+<sub>Free, no API key · No model download · Comes with 32 films · <a href="docs/guide.md">Guide</a></sub>
 
-## Run locally with starGPU
+</div>
 
-From this directory in PowerShell:
+<p align="center">
+  <img src="images/screenshot.png" width="880" alt="WatchWise suggesting Blade Runner 2049, Avatar, The Martian and WALL-E for someone who likes Interstellar and Arrival, with the similarity and shared themes of each">
+</p>
 
-```powershell
-conda activate starGPU
+## What It Does
+
+Choose up to five favourite films. WatchWise compares their stories and genres with every other film in
+the catalogue and shows the closest matches.
+
+- **Explains every pick.** Each film shows how similar it is, and the words it shares with your
+  favourites.
+- **Filters the results** by genre, year, running time and rating.
+- **Keeps a watchlist.** Save films as you go, then download the list.
+- **Works with your own films.** Upload a CSV of up to 50,000 titles.
+- **Shows posters** if you add a free TMDB key.
+
+## Install
+
+You need Python 3.12. Then run:
+
+```bash
+git clone https://github.com/CaptainBlue793/Watchwise.git
+cd Watchwise
 python -m pip install -r requirements.txt
-python -m streamlit run Watchwise.py --server.port 8503
+python -m streamlit run Watchwise.py    # opens WatchWise at http://localhost:8501
 ```
 
-Alternatively, `./run.ps1` uses `conda run -n starGPU`. Open http://localhost:8503. No GPU is required. The theme lives in `.streamlit/config.toml`.
+## Your First Picks
 
-## Bring your catalog
+1. Under **Films you love**, choose one or more films, such as *Interstellar* and *Arrival*.
+2. Click **Find my next watch**.
+3. Click **Save for later** on the ones you like. They appear under **Your watchlist**.
 
-Upload a CSV in the sidebar, or download the sample format from the app. Required columns: `title`, `overview`. Optional columns:
+## Use Your Own Films
 
-| Column | Format |
-| --- | --- |
-| `movie_id` or `id` | Numeric TMDB movie ID, only needed for poster lookup |
-| `genres` | `Science Fiction|Adventure`, comma-separated names, or a JSON list of TMDB genre objects |
-| `year` or `release_date` | Release year or a parseable release date |
-| `rating` or `vote_average` | Catalog rating from 0 to 10 |
-| `runtime` | Runtime in minutes |
-| `tags` | Additional descriptive terms |
+The built-in catalogue is small, so WatchWise is most useful with your own. Upload a CSV in the sidebar
+with a `title` and an `overview` column. You can add genres, years, ratings and running times too.
+[The guide](docs/guide.md#bring-your-catalog) lists every column, and the app has an example to
+download.
 
-Movies with different years remain distinct even if titles match. Exact title/year duplicates collapse. Invalid numeric metadata becomes unknown. Active numeric filters exclude movies with unknown values; the starter catalog intentionally omits ratings. Ratings are source metadata, not WatchWise's evaluation.
+## How It Works
 
-Imports are limited to 20 MB and 50,000 movies, with at least two distinct titles/year combinations and meaningful descriptions. Keep descriptions/tags below 20,000 characters per row. Uploading a new catalog clears that session's recommendations and watchlist so row identifiers cannot refer to the wrong movies.
+<p align="center">
+  <img src="images/diagrams/01-overview.svg" alt="How WatchWise works: the film catalogue is checked and turned into TF-IDF numbers; your favourites are combined and every film is ranked by cosine similarity; your filters are applied; the suggestions appear with their shared terms, and the watchlist can be downloaded as CSV">
+</p>
 
-The historical `Movie_Recommender.ipynb` remains as a training reference. The app no longer loads pickle files. To reuse that notebook's output, export its title/overview/tags metadata to CSV; no precomputed `similarity.pkl` is needed.
+<p align="center"><sub>🟦 your films · 🟩 processing · 🟨 your filters · 🟥 interface · 🟧 files you download</sub></p>
 
-## Optional posters
+1. **Describe.** Each film's story and genres become a list of weighted words. Rarer words count for
+   more.
+2. **Compare.** WatchWise averages your favourites, then measures how much each film overlaps with that
+   average.
+3. **Explain.** It shows the shared words that contributed most.
 
-Set a TMDB API key before starting the app:
+### Understanding Your Results
 
-```powershell
-$env:TMDB_API_KEY = 'your-key'
-python -m streamlit run Watchwise.py --server.port 8503
-```
+- The similarity score measures shared words. It doesn't predict how much you'll like a film.
+- Scores are often low, even for good matches, because short descriptions share few words.
+- Films with nothing in common with your favourites are left out.
+- The results stay the same until you search again.
 
-`.env.example` documents the variable; `.env` files are not loaded automatically. The old embedded credential has been removed from the application. Artwork requests send only movie IDs to TMDB; API failures and missing images use a placeholder. Without a key, the application makes no poster requests.
+### Built With
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. Follow [TMDB attribution requirements](https://developer.themoviedb.org/docs/faq) if deploying a version that uses its artwork.
+Python, scikit-learn, pandas and Streamlit, with 14 tests. [The guide](docs/guide.md) covers posters,
+catalogue rules and how to run the tests.
 
-## Understanding your results
+## Good To Know
 
-Recommendations rank the cosine similarity between a movie's TF-IDF description/genres and the average profile of selected favorites. Shared terms identify contributing features. A score measures content overlap, not a predicted user rating or confidence. Movies with no shared features are omitted. Results remain those of the last search until you search again.
+- The built-in films have no ratings, so the rating filter only helps with your own catalogue.
+- Uploading a new catalogue clears your watchlist.
+- Your watchlist lasts until you close the page. Download it to keep it.
+- Films are matched by words, so two similar stories told in different words may not match.
 
-Watchlists last for the current browser app session; download one to preserve it. CSV catalog data is processed in memory. Legacy background assets, `font.css`, and root `config.toml` remain unused by the new interface.
-
-## Checks
-
-```powershell
-python -m pip install pytest
-python -m pytest tests -q
-```
-
-Tests cover sparse ranking, multi-favorite profiles, filters, exclusions, CSV validation, duplicate titles, poster failures, and app save/remove interactions.
+This product uses the TMDB API but is not endorsed or certified by TMDB.

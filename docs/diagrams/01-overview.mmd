@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"nodeSpacing": 28, "rankSpacing": 40, "padding": 10}}}%%
+flowchart LR
+    CAT(["{icon:tabler:movie}<b>Film catalogue</b><br/>32 built in,<br/>or your CSV"]) --> CHECK["{icon:tabler:checks}<b>Check + tidy</b><br/>recommender.py"] --> VEC["{icon:tabler:vector}<b>Turn into numbers</b><br/>TF-IDF of story<br/>and genres"]
+    FAV(["{icon:tabler:heart}<b>Your favourites</b><br/>up to 5 films"]) --> RANK
+    VEC --> RANK["{icon:tabler:list-numbers}<b>Rank by overlap</b><br/>cosine similarity"]
+    RANK --> FILTER{"{icon:tabler:filter}<b>Your filters</b><br/>genre · year<br/>runtime · rating"}
+    FILTER --> PAGE["{icon:logos:streamlit}<b>Suggestions</b><br/>with shared terms<br/>Watchwise.py"] --> OUT[("{icon:tabler:download}<b>Watchlist</b><br/>CSV")]
+
+%%include classes.mmd
+    class CAT,FAV input
+    class CHECK,VEC,RANK process
+    class FILTER decision
+    class PAGE ui
+    class OUT storage
