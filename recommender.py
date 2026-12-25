@@ -72,7 +72,7 @@ class MovieIndex:
     def __init__(self, frame):
         self.movies = validate_catalog(frame)
         self.vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), max_features=25_000, sublinear_tf=True)
-        corpus = (self.movies["overview"] + " " + self.movies["tags"] + " " + self.movies["genres"].str.replace("|", " ", regex=False) * 2)
+        corpus = (self.movies["overview"] + " " + self.movies["tags"] + (" " + self.movies["genres"].str.replace("|", " ", regex=False)) * 2)
         try:
             self.matrix = self.vectorizer.fit_transform(corpus)
         except ValueError as exc:

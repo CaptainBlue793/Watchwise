@@ -16,6 +16,13 @@ def test_starter_catalog_and_sparse_ranking():
     assert all(0 < row["similarity"] <= 1.000001 for row in results)
 
 
+def test_shared_terms_do_not_join_neighbouring_genres():
+    index = MovieIndex(load_catalog())
+    genres = {word for row in index.movies["genres"] for word in row.lower().replace("|", " ").split()}
+    joined = {first + second for first in genres for second in genres}
+    assert not {word for term in index.terms for word in term.split()} & joined
+
+
 def test_multiple_seeds_filters_and_exclusions():
     index = MovieIndex(load_catalog())
     rows = index.recommend([0, 1], genres=["Science Fiction"], years=(2010, 2020), max_runtime=150, excluded=[4])

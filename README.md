@@ -13,7 +13,7 @@
 </div>
 
 <p align="center">
-  <img src="images/screenshot.png" width="880" alt="WatchWise suggesting Blade Runner 2049, Avatar, The Martian and WALL-E for someone who likes Interstellar and Arrival, with the similarity and shared themes of each">
+  <img src="images/screenshot.png" width="880" alt="WatchWise suggesting Blade Runner 2049, Avatar, The Martian and The Matrix for someone who likes Interstellar and Arrival, with the similarity and shared themes of each">
 </p>
 
 ## What It Does
@@ -75,7 +75,7 @@ download.
 
 ### Built With
 
-Python, scikit-learn, pandas and Streamlit, with 14 tests. [The guide](docs/guide.md) covers posters,
+Python, scikit-learn, pandas and Streamlit, with 15 tests. [The guide](docs/guide.md) covers posters,
 catalogue rules and how to run the tests.
 
 ## Good To Know
